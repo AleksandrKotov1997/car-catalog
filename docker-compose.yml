@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: car-catalog-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: app
+    ports:
+      - '5432:5432'
+    volumes:
+      - car_catalog_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U root -d app']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: car-catalog-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3333
+      HOST: 0.0.0.0
+      LOG_LEVEL: info
+      APP_KEY: car-catalog-docker-app-key-2026
+      SESSION_DRIVER: cookie
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_DATABASE: app
+    ports:
+      - '3333:3333'
+    command: >
+      sh -c "
+        node ace migration:run --force &&
+        node ace db:seed &&
+        node bin/server.js
+      "
+
+volumes:
+  car_catalog_postgres_data:

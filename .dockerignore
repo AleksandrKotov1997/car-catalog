@@ -1,0 +1,14 @@
+node_modules
+build
+public/assets
+
+.git
+.gitignore
+
+.env
+.env.*
+
+.DS_Store
+
+npm-debug.log*
+pnpm-debug.log*
