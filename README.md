@@ -77,7 +77,7 @@ You only need:
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/AleksandrKotov1997/car-catalog.git
 cd car-catalog
 ```
 
